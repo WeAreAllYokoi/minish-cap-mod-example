@@ -1,0 +1,13 @@
+{
+  "id": "runtime-proof",
+  "game_id": "minish-cap",
+  "display_name": "Runtime Mod Proof",
+  "version": "1.0.1",
+  "authors": [
+    "WeAreAllYokoi"
+  ],
+  "minimum_recomp_version": "0.1.0",
+  "short_description": "Shows the runtime's mod framework working on The Minish Cap, with no game SDK.",
+  "description": "Shows what a mod can do in a game that has no SDK. Built against LibRecomp, AGBModern and ADMG101.ModApi only, it finds the game's named functions at run time, hooks TitleTask, wraps UpdatePressStartIcon to draw the title screen's copyright line a second time at the top, puts a C# u32(u8, u8, u8) native function into the sound driver's MidiKeyToCgbFreq pointer, provides two frame digests for ModProviders and traces every 60 frames. Its lines are in the host log.",
+  "enabled_by_default": true
+}

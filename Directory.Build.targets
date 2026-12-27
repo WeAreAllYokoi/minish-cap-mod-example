@@ -1,0 +1,9 @@
+<Project>
+  <!-- ADMG-101's rules for references into its runtime: each of its projects builds in one configuration -->
+  <Import Project="$(AdmgPlatformRoot)Directory.Build.targets" Condition="Exists('$(AdmgPlatformRoot)Directory.Build.targets')" />
+
+  <Target Name="CheckPlatform" BeforeTargets="ResolveProjectReferences;_SplitProjectReferencesByFileExistence">
+    <Error Condition="!Exists('$(AdmgPlatformRoot)ADMG101.slnx')"
+           Text="ADMG-101 isn't at '$(AdmgPlatformRoot)'. Set AdmgPlatformRoot to your checkout of it (README.md, Building)." />
+  </Target>
+</Project>

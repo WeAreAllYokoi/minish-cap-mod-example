@@ -1,0 +1,10 @@
+<Project TreatAsLocalProperty="AdmgPlatformRoot">
+  <!-- Where ADMG-101 is: this mod builds against its runtime, which has no package. Set AdmgPlatformRoot to your
+       checkout, as a property or an environment variable; without it, the build looks for admg-101/ here. -->
+  <PropertyGroup>
+    <AdmgPlatformRoot Condition="'$(AdmgPlatformRoot)' == ''">$(MSBuildThisFileDirectory)admg-101/</AdmgPlatformRoot>
+    <AdmgPlatformRoot>$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(AdmgPlatformRoot)'))'))</AdmgPlatformRoot>
+    <AdmgRuntimeRoot Condition="'$(AdmgRuntimeRoot)' == ''">$(AdmgPlatformRoot)GBAModernRuntime/</AdmgRuntimeRoot>
+    <AdmgRecompRoot Condition="'$(AdmgRecompRoot)' == ''">$(AdmgPlatformRoot)gbarecomp/</AdmgRecompRoot>
+  </PropertyGroup>
+</Project>

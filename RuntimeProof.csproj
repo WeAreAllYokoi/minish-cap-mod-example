@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A mod for The Minish Cap (USA), a game with no SDK. It is compiled against GBAModernRuntime's LibRecomp and AGBModern, and
+    the ADMG101.ModApi contract and packages LibRecomp brings with it: no ADMG101.Modding, no game SDK and no prepared
+    MinishCap.GameFunctions.dll. The game's functions are found at run time (GameSurface.cs). The RejectNonRuntimeReferences
+    target fails the build on any other reference.
+
+    Builds runtime-proof.dll and bin/<Configuration>/net10.0/package/runtime-proof-1.0.1.zip (mod.json and the dll).
+    -p:FaultTests=true builds the test build instead, into bin/fault/ and obj/fault/: it adds the deliberate provider and
+    hook faults, chosen at run time by ADMG101_RUNTIME_PROOF_FAULT=provider|hook. Never install the test build to play.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>runtime-proof</AssemblyName>
+    <RootNamespace>RuntimeProof</RootNamespace>
+    <Version>1.0.1</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(FaultTests)' == 'true'">
+    <DefineConstants>$(DefineConstants);FAULT_TESTS</DefineConstants>
+    <BaseOutputPath>bin\fault\</BaseOutputPath>
+    <IntermediateOutputPath>obj\fault\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="verification/**;admg-101/**" />
+    <None Remove="verification/**;admg-101/**" />
+    <ProjectReference Include="$(AdmgRuntimeRoot)src/LibRecomp/LibRecomp.csproj" Private="false" AdditionalProperties="IncludeSourceRevisionInInformationalVersion=false;EnableSourceLink=false" />
+    <ProjectReference Include="$(AdmgRuntimeRoot)src/AGBModern/AGBModern.csproj" Private="false" AdditionalProperties="IncludeSourceRevisionInInformationalVersion=false;EnableSourceLink=false" />
+  </ItemGroup>
+
+  <!-- Only the .NET framework, the runtime (LibRecomp, AGBModern), its mod API and LibRecomp's packages may be referenced. -->
+  <Target Name="RejectNonRuntimeReferences" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_ProofForeignReference Include="@(ReferencePath)" Condition="'%(ReferencePath.FrameworkReferenceName)' == '' and '%(Filename)' != 'LibRecomp' and '%(Filename)' != 'AGBModern' and '%(Filename)' != 'ADMG101.ModApi' and '%(Filename)' != 'NVorbis' and '%(Filename)' != 'StbTrueTypeSharp'" />
+    </ItemGroup>
+    <Error Condition="'@(_ProofForeignReference)' != ''" Text="$(AssemblyName) may reference only the runtime, its mod API and its packages, not @(_ProofForeignReference->'%(Filename)')." />
+  </Target>
+
+  <!-- The installable package: exactly mod.json and runtime-proof.dll at the zip root. -->
+  <Target Name="PackageMod" AfterTargets="Build">
+    <PropertyGroup>
+      <ModStaging>$(OutputPath)package\$(AssemblyName)\</ModStaging>
+      <ModZip>$(OutputPath)package\$(AssemblyName)-$(Version).zip</ModZip>
+    </PropertyGroup>
+    <RemoveDir Directories="$(ModStaging)" />
+    <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;mod.json" DestinationFolder="$(ModStaging)" />
+    <Delete Files="$(ModZip)" />
+    <ZipDirectory SourceDirectory="$(ModStaging)" DestinationFile="$(ModZip)" Overwrite="true" />
+    <Message Importance="high" Text="$(AssemblyName) package: $([System.IO.Path]::GetFullPath('$(ModZip)'))" />
+  </Target>
+
+</Project>
